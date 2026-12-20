@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>حرب الضوء</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b14;--panel:#0f1830;--line:#1f2d4d;--cy:#22d3ee;--bl:#3b82f6;--am:#f59e0b;--rd:#ef4444;--gn:#4ade80;--tx:#e8eefb;--mut:#8a98b8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(520px 380px at 85% -5%,#22d3ee26,transparent),radial-gradient(480px 380px at 0% 105%,#a855f724,transparent),
+  linear-gradient(#ffffff07 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#ffffff07 1px,transparent 1px) 0 0/34px 100%}
+.screen{display:none;position:relative;min-height:100%;padding:calc(20px + env(safe-area-inset-top)) 18px 30px;max-width:480px;margin:auto}
+.screen.on{display:block}
+.logo{text-align:center;margin:18px 0 20px}
+.bolt{width:72px;height:72px;margin:0 auto 10px;border-radius:22px;display:grid;place-items:center;font-size:36px;background:linear-gradient(135deg,#22d3ee,#3b82f6);box-shadow:0 0 40px #22d3ee66,inset 0 0 0 2px #ffffff40}
+.logo h1{margin:6px 0 0;font-size:38px;font-weight:800;background:linear-gradient(90deg,#fff,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{letter-spacing:4px;font-size:11px;color:var(--cy);margin-top:2px}
+h2{margin:6px 0 2px;font-size:24px;font-weight:800}
+.panel{background:linear-gradient(#121d38,#0d152a);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.lab{display:block;font-size:13px;color:var(--mut);margin:6px 0 4px}
+p.sub{color:var(--mut);margin:4px 0 12px;font-size:14px;line-height:1.7}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
+input[type=text],input:not([type]),textarea{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#09101f;color:var(--tx);font:inherit;font-size:16px;margin:4px 0;outline:0;-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px #22d3ee33}
+textarea{height:84px;font-size:11px;direction:ltr;font-family:ui-monospace,monospace}
+.btn{display:block;width:100%;padding:14px 16px;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:700;color:#04121c;margin:8px 0;
+  background:linear-gradient(135deg,#22d3ee,#3b82f6);box-shadow:0 6px 24px #22d3ee33}
+.btn.sec{background:#14203d;color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.dng{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff;box-shadow:none}
+.btn.sm{padding:10px 8px;font-size:14px;margin:6px 0;border-radius:11px}
+.btn:active{transform:scale(.98);filter:brightness(1.15)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.tm input{display:none}
+.tc{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:2px solid var(--line);background:#09101f;font-weight:700}
+.tc .dot{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
+.tm input:checked+.tc{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#0a1226cc;border:1px solid var(--line);font-size:13px;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.step>div{flex:1}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--cy);color:#041018;font-weight:800;display:grid;place-items:center;font-size:14px;margin-top:2px}
+#smap{width:100%;aspect-ratio:1;border-radius:18px;background:#09101f;border:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#101a33;border:1px solid var(--cy);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* بطاقات الأسلحة */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.wc{background:#0c1530;border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.wc.on{border-color:var(--cy);box-shadow:0 0 18px #22d3ee44}
+.wc .wi{font-size:28px}.wc b{display:block;font-size:16px}.wc small{display:block;color:var(--mut);font-size:11px;margin-bottom:6px}
+.sb{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut);margin:3px 0}
+.sb span{width:28px;text-align:right}.sb i{flex:1;height:5px;background:#1a2747;border-radius:3px;overflow:hidden}.sb u{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--bl))}
+
+/* اللعبة */
+#game{position:fixed;inset:0;padding:0;max-width:none;min-height:0;background:radial-gradient(#162038,#05070d);overflow:hidden}
+#game.on{display:block}
+#game:before{display:none}
+#bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scope{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 42%,transparent 28%,#000e 68%)}
+#flash{position:absolute;inset:0;background:radial-gradient(transparent 40%,#f00);opacity:0;pointer-events:none;transition:opacity .4s}
+#radar{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;width:130px;height:130px;border-radius:50%;border:2px solid #22d3ee66;box-shadow:0 0 18px #22d3ee33}
+#gps{position:absolute;top:calc(146px + env(safe-area-inset-top));right:10px;font-size:11px;padding:4px 9px}
+#hud{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;width:calc(100% - 160px);text-shadow:0 0 5px #000}
+.pc{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+.pc #hpn{margin-right:auto;color:var(--gn)}
+#pdot{width:10px;height:10px;border-radius:50%}
+#hpb{position:relative;height:13px;background:#000a;border:1px solid #ffffff44;border-radius:7px;overflow:hidden;margin:5px 0 8px}
+#hpb:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#000b calc(10% - 2px) 10%)}
+#hp{height:100%;width:100%;background:#22c55e;transition:width .2s,background .2s}
+#board{background:#0a1226aa;border:1px solid #ffffff22;border-radius:10px;padding:5px 8px;font-size:12px;backdrop-filter:blur(4px)}
+#board div{display:flex;justify-content:space-between;padding:1px 0}
+#feed{margin-top:6px;font-size:12px}
+#feed div{background:#000a;border-right:3px solid var(--am);padding:3px 8px;margin:3px 0;border-radius:4px;animation:fd .3s}
+@keyframes fd{from{opacity:0;transform:translateX(-10px)}}
+#wlab{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:15px;font-weight:700;padding:8px 16px}
+#msg{position:absolute;top:30%;width:100%;text-align:center;font-size:24px;font-weight:800;text-shadow:0 0 10px #000;pointer-events:none}
+#fire,#aim{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));border-radius:50%;margin:0;padding:0;touch-action:none;font:inherit;font-weight:800;color:#fff;border:0}
+#fire{right:16px;width:104px;height:104px;font-size:17px;background:radial-gradient(circle at 35% 30%,#fb7185,#dc2626 70%);box-shadow:0 0 0 5px #ef444455,0 0 28px #ef4444aa}
+#fire:active{transform:scale(.94)}
+#aim{left:16px;width:86px;height:86px;font-size:14px;background:#0f1a36dd;border:2px solid #22d3ee88;box-shadow:0 0 18px #22d3ee44}
+#aim.on{background:var(--am);color:#1a1000;border-color:#fff}
+#dead{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#05070df0;padding:24px;text-align:center;z-index:4}
+#dead h2{color:var(--rd);font-size:30px}
+#dsec{font-size:48px;font-weight:800;margin:4px 0 14px;color:var(--cy)}
+#ready{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05070df5;z-index:5;padding:24px;text-align:center;overflow:auto}
+#ready .btn{max-width:320px}
+#ready label{font-size:14px;margin:12px 0;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- الرئيسية -->
+<div id="home" class="screen on">
+  <div class="logo"><div class="bolt">⚡</div><h1>حرب الضوء</h1><div class="tag">LIGHT WARS • GPS</div></div>
+  <div class="panel">
+    <label class="lab">اسم اللاعب</label>
+    <input id="name" placeholder="اكتب اسمك" maxlength="14">
+    <label class="lab">اختر فريقك</label>
+    <div class="teams">
+      <label class="tm"><input type="radio" name="team" value="red" checked><div class="tc" style="--c:#dc2626"><span class="dot"></span>الأحمر</div></label>
+      <label class="tm"><input type="radio" name="team" value="blue"><div class="tc" style="--c:#2563eb"><span class="dot"></span>الأزرق</div></label>
+      <label class="tm"><input type="radio" name="team" value="green"><div class="tc" style="--c:#16a34a"><span class="dot"></span>الأخضر</div></label>
+      <label class="tm"><input type="radio" name="team" value="yellow"><div class="tc" style="--c:#eab308"><span class="dot"></span>الأصفر</div></label>
+    </div>
+  </div>
+  <button id="bHost" class="btn">🎮 إنشاء غرفة</button>
+  <button id="bJoin" class="btn sec">🔗 الانضمام لغرفة</button>
+  <p class="foot">🔒 بدون سيرفر • المواقع تنرسل للاعبين فقط وقت اللعب ولا تُحفظ</p>
+</div>
+
+<!-- المضيف -->
+<div id="host" class="screen">
+  <h2>غرفة المضيف</h2>
+  <div class="chips"><span class="chip">📡 <span id="hs">…</span></span><span class="chip">👥 <b id="count">1</b></span><span class="chip">🧱 <b id="wc">0</b></span></div>
+  <div id="slots"></div>
+  <button id="bAdd" class="btn sec">＋ إضافة لاعب</button>
+  <button id="bSetup" class="btn sec">🧱 تسجيل الجدران والعوائق</button>
+  <button id="bStart" class="btn">▶ ابدأ اللعبة</button>
+</div>
+
+<!-- تسجيل العوائق -->
+<div id="setup" class="screen">
+  <h2>تسجيل الجدران</h2>
+  <p class="sub">امش بجانب الجدار وسجّله. خلّ جوال المضيف وحده يسجل كل الجدران.</p>
+  <canvas id="smap" width="600" height="600"></canvas>
+  <div class="chips"><span class="chip" id="sst">…</span></div>
+  <div class="row"><button id="wStart" class="btn sm">ابدأ جدار</button><button id="wEnd" class="btn sm sec">أنهِ الجدار</button></div>
+  <div class="row"><button id="wPt" class="btn sm sec">＋ زاوية</button><button id="wUndo" class="btn sm sec">تراجع</button><button id="wClr" class="btn sm dng">مسح</button></div>
+  <button id="bBack" class="btn">رجوع</button>
+</div>
+
+<!-- الضيف -->
+<div id="guest" class="screen">
+  <h2>الانضمام لغرفة</h2>
+  <div class="chips"><span class="chip">📡 <span id="gs">…</span></span><span class="chip" id="gStat">بانتظار الاتصال</span></div>
+  <div class="panel">
+    <div class="step"><span class="num">1</span><div><b>الصق كود المضيف</b>
+      <textarea id="gIn" placeholder="الكود هنا"></textarea>
+      <button id="bPasteG" class="btn sm sec">لصق من الحافظة</button></div></div>
+    <div class="step"><span class="num">2</span><div><b>ولّد ردك</b>
+      <button id="bGen" class="btn sm">توليد الرد</button></div></div>
+    <div class="step"><span class="num">3</span><div><b>أرسل الرد للمضيف</b>
+      <textarea id="gOut" readonly placeholder="يظهر هنا"></textarea>
+      <div class="row"><button id="bCopyG" class="btn sm sec">نسخ</button><button id="bShareG" class="btn sm">مشاركة</button></div></div></div>
+  </div>
+</div>
+
+<!-- اللعبة -->
+<div id="game" class="screen">
+  <video id="bgv" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
+  <div id="scope"></div>
+  <div id="flash"></div>
+  <canvas id="radar"></canvas>
+  <div id="gps" class="chip"></div>
+  <div id="hud">
+    <div class="pc"><span id="pdot"></span><span id="pname"></span><span id="hpn">100</span></div>
+    <div id="hpb"><div id="hp"></div></div>
+    <div id="board"></div>
+    <div id="feed"></div>
+  </div>
+  <div id="msg"></div>
+  <div id="wlab" class="chip"></div>
+  <button id="aim">🔭<br>تصويب</button>
+  <button id="fire">إطلاق</button>
+  <div id="dead">
+    <h2>تم إقصاؤك</h2>
+    <div id="dsec">8</div>
+    <p class="sub">اختر السلاح اللي ترجع فيه</p>
+    <div class="wgrid"></div>
+  </div>
+  <div id="ready">
+    <div class="bolt" style="width:56px;height:56px;font-size:28px">⚡</div>
+    <h2>اختر سلاحك</h2>
+    <p class="sub">ما تقدر تغيّره بعد البداية إلا إذا انقتلت.<br>امسك الجوال عمودياً وظهره للأمام.</p>
+    <div class="wgrid"></div>
+    <label><input type="checkbox" id="useCam" style="width:auto"> عرض الكاميرا كخلفية (اختياري ولا تُرسل)</label>
+    <button id="bReady" class="btn">ابدأ القتال</button>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const TEAMS={red:'#dc2626',blue:'#3b82f6',green:'#22c55e',yellow:'#eab308'};
+const TN={red:'الأحمر',blue:'الأزرق',green:'الأخضر',yellow:'الأصفر'};
+const cfg={iceServers:[]};
+const R=Math.PI/180;
+let role,me={name:'',team:'red',hp:100,alive:true},roster={},peers=[],gdc=null;
+let ref=null,walls=[],cur=[],recording=false;
+let pos={x:0,y:0,acc:99,ok:false},hd=0,players={},lastFix=null;
+let aim=false,wk='pistol',last=0,rep,inGame=false,looping=false,deadUntil=0;
+let hitMark=0,dmgInd=[],lockedNow=false;
+
+const enc=d=>btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
+const show=id=>{document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));$('#'+id).classList.add('on')};
+const gather=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&r();setTimeout(r,4000)});
+const ang=d=>((d%360)+540)%360-180;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- نسخ / لصق / مشاركة ---------- */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+async function copyTxt(t,el){
+  try{await navigator.clipboard.writeText(t);toast('تم النسخ ✅');return}catch(e){}
+  try{
+    const ta=el||Object.assign(document.createElement('textarea'),{value:t});
+    if(!el){ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta)}
+    ta.focus();ta.select();ta.setSelectionRange(0,999999);
+    const ok=document.execCommand('copy');if(!el)ta.remove();
+    if(ok){toast('تم النسخ ✅');return}
+  }catch(e){}
+  toast('اضغط على النص وانسخه يدوياً');
+}
+async function shareTxt(t){if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else copyTxt(t)}
+async function pasteInto(el){
+  try{el.value=await navigator.clipboard.readText();toast('تم اللصق ✅')}
+  catch(e){const v=prompt('الصق الكود هنا');if(v)el.value=v}
+}
+document.addEventListener('click',e=>{if(e.target.tagName==='TEXTAREA'&&e.target.readOnly)e.target.select()});
+
+/* ================= الأسلحة ================= */
+const bar=(l,v)=>`<div class="sb"><span>${l}</span><i><u style="width:${v}%"></u></i></div>`;
+const W={
+  pistol:{n:'مسدس',ico:'🔫',d:'متوازن',cd:450,cone:6,range:30,dmg:20,s:[40,35,55]},
+  rifle:{n:'رشاش',ico:'⚡',d:'اضغط باستمرار',cd:130,cone:4,range:45,dmg:9,s:[25,55,95]},
+  shotgun:{n:'شوتجن',ico:'💥',d:'قريب وقوي',cd:1100,cone:22,range:15,dmg:45,multi:1,fall:.6,s:[90,15,25]},
+  sniper:{n:'قناص',ico:'🎯',d:'يحتاج تصويب',cd:2000,cone:2,range:90,dmg:75,needAim:1,s:[100,100,10]}
+};
+function renderPickers(){
+  const html=Object.entries(W).map(([k,w])=>`<div class="wc ${k===wk?'on':''}" data-k="${k}"><div class="wi">${w.ico}</div><b>${w.n}</b><small>${w.d}</small>${bar('ضرر',w.s[0])}${bar('مدى',w.s[1])}${bar('سرعة',w.s[2])}</div>`).join('');
+  document.querySelectorAll('.wgrid').forEach(g=>{g.innerHTML=html;g.querySelectorAll('.wc').forEach(c=>c.onclick=()=>{wk=c.dataset.k;sfx('click');renderPickers()})});
+}
+
+/* ================= الصوت ================= */
+let AC,master,REV;
+const samples={};
+const GUN={ // ck=طقة، bd=جسم الصوت، th=الدفعة السفلية، tl=الذيل
+  pistol :{ck:.07,ckf:2600,bd:.16,bf:1300,th:.12,t0:190,t1:60,tp:.9,tl:.5,rv:.30,g:.9},
+  rifle  :{ck:.05,ckf:3200,bd:.12,bf:1900,th:.09,t0:160,t1:70,tp:.8,tl:.4,rv:.22,g:.8},
+  shotgun:{ck:.10,ckf:1400,bd:.38,bf:750 ,th:.32,t0:120,t1:35,tp:1.2,tl:1.0,rv:.45,g:1},
+  sniper :{ck:.045,ckf:4200,bd:.30,bf:900 ,th:.50,t0:95 ,t1:28,tp:1.3,tl:1.8,rv:.65,g:1}
+};
+function ac(){
+  if(!AC){
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=.9;master.connect(comp);comp.connect(AC.destination);
+    REV=AC.createConvolver();
+    const len=AC.sampleRate*1.8,b=AC.createBuffer(2,len,AC.sampleRate);
+    for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+    REV.buffer=b;const rg=AC.createGain();rg.gain.value=.5;REV.connect(rg);rg.connect(master);
+    loadSamples();
+  }
+  if(AC.state==='suspended')AC.resume();return AC;
+}
+// لو حطيت ملفات sounds/pistol.mp3 وغيرها تُستخدم بدل المولّد
+async function loadSamples(){for(const k of Object.keys(GUN)){try{const r=await fetch(`sounds/${k}.mp3`);if(r.ok)samples[k]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){}}}
+function nzSrc(dur){const n=Math.max(1,Math.floor(AC.sampleRate*(dur+.05))),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
+function env(g,t,a,dur,peak){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
+function gunSynth(k,bus,t){
+  const p=GUN[k],j=()=>.92+Math.random()*.16;
+  const noise=(dur,type,f,q,peak,off=0)=>{
+    const s=nzSrc(dur+off),fl=AC.createBiquadFilter(),g=AC.createGain();
+    fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;env(g,t+off,.001,dur,peak);
+    s.connect(fl);fl.connect(g);g.connect(bus);s.start(t);
+  };
+  noise(p.ck,'highpass',p.ckf*j(),0,p.g);            // الطقة الحادة
+  noise(p.bd,'bandpass',p.bf*j(),.7,p.g*1.2);        // جسم الطلقة
+  noise(p.tl,'lowpass',900*j(),0,.28,.02);           // الصدى والذيل
+  const o=AC.createOscillator(),g=AC.createGain();   // الدفعة السفلية
+  o.type='sine';o.frequency.setValueAtTime(p.t0*j(),t);o.frequency.exponentialRampToValueAtTime(p.t1,t+p.th);
+  env(g,t,.002,p.th,p.tp);o.connect(g);g.connect(bus);o.start(t);o.stop(t+p.th+.05);
+  if(k==='sniper')noise(.03,'highpass',6000,0,.8);   // فرقعة تجاوز الصوت
+}
+function miscSynth(kind,bus,t){
+  const tone=(type,f0,f1,dur,peak,off=0)=>{const o=AC.createOscillator(),g=AC.createGain(),t0=t+off;o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);env(g,t0,.003,dur,peak);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+dur+.05)};
+  const nz=(dur,f,peak)=>{const s=nzSrc(dur),fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';fl.frequency.value=f;env(g,t,.002,dur,peak);s.connect(fl);fl.connect(g);g.connect(bus);s.start(t)};
+  switch(kind){
+    case 'hit':tone('sine',1500,1500,.05,.5);tone('sine',2200,2200,.07,.4,.05);break;
+    case 'hurt':tone('sine',110,45,.25,1);nz(.18,700,.6);break;
+    case 'kill':[660,880,1320].forEach((f,i)=>tone('triangle',f,f,.14,.5,i*.1));break;
+    case 'die':tone('sawtooth',300,35,.9,.6);nz(.5,400,.5);break;
+    case 'click':tone('square',1800,1400,.03,.15);break;
+  }
+}
+function sfx(kind,vol=1,pan=0,far=0){
+  if(!AC)return;ac();
+  const t=AC.currentTime+.005,bus=AC.createGain();bus.gain.value=vol;
+  let node=bus;
+  if(far>0){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=14000*(1-far*.85);bus.connect(lp);node=lp}
+  let out=node;
+  if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);node.connect(p);out=p}
+  out.connect(master);
+  if(GUN[kind]){const send=AC.createGain();send.gain.value=GUN[kind].rv*(1-far*.3);node.connect(send);send.connect(REV)}
+  if(samples[kind]){const s=AC.createBufferSource();s.buffer=samples[kind];s.playbackRate.value=.97+Math.random()*.06;s.connect(bus);s.start(t)}
+  else if(GUN[kind])gunSynth(kind,bus,t);
+  else miscSynth(kind,bus,t);
+}
+
+/* ================= الموقع (GPS + فلتر) ================= */
+const K={init:false,x:0,y:0,P:0,t:0};
+function toXY(lat,lon){const kx=111320*Math.cos(ref.lat*R);return[(lon-ref.lon)*kx,(lat-ref.lat)*110574]}
+function kf(mx,my,acc,ts){
+  if(!K.init){K.x=mx;K.y=my;K.P=acc*acc;K.t=ts;K.init=true}
+  else{const dt=Math.max(0,(ts-K.t)/1000);K.t=ts;K.P+=dt*4;const g=K.P/(K.P+acc*acc);K.x+=g*(mx-K.x);K.y+=g*(my-K.y);K.P*=(1-g)}
+  pos.x=K.x;pos.y=K.y;pos.acc=Math.max(1,Math.sqrt(K.P));pos.ok=true;
+}
+function applyFix(f){const[mx,my]=toXY(f.lat,f.lon);kf(mx,my,f.acc,f.ts)}
+function onFix(p){
+  lastFix={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.max(p.coords.accuracy,1),ts:p.timestamp};
+  if(role==='host'&&!ref)ref={lat:lastFix.lat,lon:lastFix.lon};
+  if(ref)applyFix(lastFix);
+}
+function gpsTxt(){
+  if(!lastFix)return'ينتظر الإذن…';
+  const a=Math.round(pos.ok?pos.acc:lastFix.acc);
+  return `±${a}م `+(a<=6?'🟢':a<=12?'🟡':'🔴');
+}
+
+/* ================= الاتجاه ================= */
+let sx=0,sy=0;
+function onOri(e){
+  if(e.type==='deviceorientation'&&('ondeviceorientationabsolute' in window)&&e.webkitCompassHeading==null)return;
+  let al=e.alpha;if(e.webkitCompassHeading!=null)al=360-e.webkitCompassHeading;
+  if(al==null||e.beta==null||e.gamma==null)return;
+  const a=al*R,b=e.beta*R,g=e.gamma*R;
+  const vx=-(Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.sin(b)*Math.cos(g));
+  const vy=-(Math.sin(a)*Math.sin(g)-Math.cos(a)*Math.sin(b)*Math.cos(g));
+  const m=Math.hypot(vx,vy);if(m<.25)return;
+  sx=sx*.8+vx/m*.2;sy=sy*.8+vy/m*.2;hd=(Math.atan2(sx,sy)/R+360)%360;
+}
+let sensorsOn=false;
+async function enableSensors(){
+  if(sensorsOn)return;sensorsOn=true;
+  try{ac()}catch(e){}
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')toast('لازم تسمح بحساس الاتجاه')}}catch(e){}
+  if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onOri,true);
+  window.addEventListener('deviceorientation',onOri,true);
+  if(navigator.geolocation)navigator.geolocation.watchPosition(onFix,()=>{lastFix=null},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  else toast('الجهاز لا يدعم GPS');
+}
+
+/* ================= الهندسة ================= */
+function segInt(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0}
+function blocked(a,b){for(const w of walls)for(let i=0;i<w.length-1;i++)if(segInt(a,b,w[i],w[i+1]))return true;return false}
+function targets(w){
+  const out=[],k=aim?.5:1,range=w.range*(aim?1.3:1),now=Date.now();
+  for(const[n,p]of Object.entries(players)){
+    if(n===me.name||p.team===me.team||!p.al||now-p.ts>4000)continue;
+    const dx=p.x-pos.x,dy=p.y-pos.y,d=Math.hypot(dx,dy);if(d>range||d<.3)continue;
+    const brg=Math.atan2(dx,dy)/R,err=Math.min(12,Math.hypot(pos.acc,p.a)*.7);
+    const tol=Math.min(50,w.cone*k+Math.atan(err/Math.max(d,1))/R),diff=Math.abs(ang(brg-hd));
+    if(diff>tol||blocked([pos.x,pos.y],[p.x,p.y]))continue;
+    out.push({n,d,diff});
+  }
+  return out.sort((a,b)=>a.diff-b.diff);
+}
+
+/* ================= الاتصال ================= */
+function readMe(){me.name=($('#name').value.trim()||'لاعب'+Math.floor(Math.random()*99));me.team=document.querySelector('input[name=team]:checked').value}
+function broadcast(m){const s=JSON.stringify(m);peers.forEach(p=>p.dc.readyState==='open'&&p.dc.send(s))}
+function sendHost(m){if(role==='host')handle(m);else if(gdc&&gdc.readyState==='open')gdc.send(JSON.stringify(m))}
+function updCount(){$('#count').textContent=Object.keys(roster).length}
+function pushBoard(){const b={t:'board',roster};broadcast(b);onMsg(b)}
+
+$('#bHost').onclick=()=>{readMe();role='host';roster[me.name]={team:me.team,score:0};enableSensors();show('host');updCount()};
+$('#bJoin').onclick=()=>{readMe();role='guest';enableSensors();show('guest')};
+$('#bAdd').onclick=addSlot;
+async function addSlot(){
+  const pc=new RTCPeerConnection(cfg),dc=pc.createDataChannel('g');peers.push({pc,dc});
+  const card=document.createElement('div');card.className='panel';
+  card.innerHTML=`<span class="chip st">يجهّز الكود…</span>
+  <div class="step"><span class="num">1</span><div><b>أرسل الكود للاعب</b><textarea class="o" readonly></textarea>
+    <div class="row"><button class="btn sm sec c">نسخ</button><button class="btn sm s">مشاركة</button></div></div></div>
+  <div class="step"><span class="num">2</span><div><b>الصق رد اللاعب</b><textarea class="i"></textarea>
+    <div class="row"><button class="btn sm sec p">لصق</button><button class="btn sm k">اتصال</button></div></div></div>`;
+  $('#slots').appendChild(card);
+  const st=card.querySelector('.st'),o=card.querySelector('.o'),i=card.querySelector('.i');
+  dc.onopen=()=>{st.textContent='✅ متصل'};
+  dc.onmessage=e=>handle(JSON.parse(e.data));
+  await pc.setLocalDescription(await pc.createOffer());await gather(pc);
+  o.value=enc(pc.localDescription);st.textContent='أرسل الكود للاعب';
+  card.querySelector('.c').onclick=()=>copyTxt(o.value,o);
+  card.querySelector('.s').onclick=()=>shareTxt(o.value);
+  card.querySelector('.p').onclick=()=>pasteInto(i);
+  card.querySelector('.k').onclick=async()=>{
+    try{await pc.setRemoteDescription(dec(i.value));st.textContent='يتصل…'}catch(e){st.textContent='❌ كود غير صحيح'}
+  };
+}
+$('#bPasteG').onclick=()=>pasteInto($('#gIn'));
+$('#bCopyG').onclick=()=>copyTxt($('#gOut').value,$('#gOut'));
+$('#bShareG').onclick=()=>shareTxt($('#gOut').value);
+$('#bGen').onclick=async()=>{
+  try{
+    const pc=new RTCPeerConnection(cfg);
+    pc.ondatachannel=e=>{gdc=e.channel;
+      gdc.onopen=()=>{$('#gStat').textContent='✅ متصل، انتظر المضيف';gdc.send(JSON.stringify({t:'hello',name:me.name,team:me.team}))};
+      gdc.onmessage=m=>onMsg(JSON.parse(m.data))};
+    await pc.setRemoteDescription(dec($('#gIn').value));
+    await pc.setLocalDescription(await pc.createAnswer());await gather(pc);
+    $('#gOut').value=enc(pc.localDescription);$('#gStat').textContent='أرسل ردك للمضيف';
+  }catch(e){$('#gStat').textContent='❌ كود غير صحيح'}
+};
+$('#bStart').onclick=()=>{
+  if(!ref){toast('انتظر لين يثبت GPS');return}
+  broadcast({t:'map',ref,walls});broadcast({t:'start'});startGame();
+};
+
+function handle(m){
+  if(m.t==='hello'){roster[m.name]={team:m.team,score:0};updCount();pushBoard();return}
+  if(m.t==='pos'){setP(m);broadcast(m);return}
+  if(m.t==='kill'&&roster[m.by])roster[m.by].score++;
+  broadcast(m);onMsg(m);
+  if(m.t==='kill')pushBoard();
+}
+function setP(m){if(m.n===me.name)return;players[m.n]={x:m.x,y:m.y,a:m.a,team:m.team,al:m.al,ts:Date.now()}}
+function feed(t,c){const f=$('#feed'),d=document.createElement('div');d.textContent=t;if(c)d.style.borderColor=c;f.prepend(d);while(f.children.length>4)f.lastChild.remove();setTimeout(()=>d.remove(),6000)}
+function onMsg(m){
+  switch(m.t){
+    case 'map':ref=m.ref;walls=m.walls;if(lastFix)applyFix(lastFix);break;
+    case 'start':startGame();break;
+    case 'board':roster=m.roster;break;
+    case 'pos':setP(m);break;
+    case 'shot':{
+      if(m.by===me.name)break;
+      const p=players[m.by];let vol=.35,pan=0,far=.4;
+      if(p&&pos.ok){const dx=p.x-pos.x,dy=p.y-pos.y,d=Math.hypot(dx,dy);vol=Math.max(.1,1-d/130)*.85;far=clamp(d/130,0,1);pan=Math.sin(ang(Math.atan2(dx,dy)/R-hd)*R)}
+      sfx(m.w,vol,pan,far);break}
+    case 'hit':if(m.to===me.name)takeHit(m);break;
+    case 'kill':{
+      const c=TEAMS[(roster[m.by]||{}).team];feed(`${m.by}  ☠  ${m.victim}`,c);
+      if(m.by===me.name)sfx('kill');break}
+  }
+}
+function takeHit(m){
+  if(!me.alive)return;
+  me.hp-=m.dmg;sfx('hurt');flash();navigator.vibrate?.([100,50,100]);dmgInd.push({by:m.by,ts:Date.now()});
+  if(me.hp<=0){
+    me.hp=0;me.alive=false;deadUntil=Date.now()+8000;sfx('die');aim=false;$('#aim').classList.remove('on');$('#scope').style.display='none';
+    sendHost({t:'kill',by:m.by,victim:me.name});
+    setTimeout(()=>{me.hp=100;me.alive=true},8000);
+  }
+}
+
+/* ================= تسجيل العوائق ================= */
+$('#bSetup').onclick=()=>show('setup');
+$('#bBack').onclick=()=>show('host');
+$('#wStart').onclick=()=>{if(!pos.ok)return toast('انتظر GPS');cur=[[pos.x,pos.y]];recording=true};
+$('#wEnd').onclick=()=>{if(cur.length>=2)walls.push(cur);cur=[];recording=false};
+$('#wPt').onclick=()=>{if(recording&&pos.ok)cur.push([pos.x,pos.y])};
+$('#wUndo').onclick=()=>{if(recording){cur=[];recording=false}else walls.pop()};
+$('#wClr').onclick=()=>{if(confirm('مسح كل الجدران؟')){walls=[];cur=[];recording=false}};
+function drawSetup(){
+  const c=$('#smap'),x=c.getContext('2d'),S=c.width;x.fillStyle='#09101f';x.fillRect(0,0,S,S);
+  let mx=10;[...walls.flat(),...cur].forEach(p=>mx=Math.max(mx,Math.abs(p[0]-pos.x),Math.abs(p[1]-pos.y)));
+  const s=(S/2-20)/mx,T=p=>[S/2+(p[0]-pos.x)*s,S/2-(p[1]-pos.y)*s];
+  x.strokeStyle='#ffffff10';x.lineWidth=1;for(let i=0;i<=10;i++){x.beginPath();x.moveTo(i*S/10,0);x.lineTo(i*S/10,S);x.moveTo(0,i*S/10);x.lineTo(S,i*S/10);x.stroke()}
+  const line=(w,col)=>{x.strokeStyle=col;x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.beginPath();w.forEach((p,i)=>{const[a,b]=T(p);i?x.lineTo(a,b):x.moveTo(a,b)});x.stroke()};
+  walls.forEach(w=>line(w,'#f59e0b'));if(cur.length)line([...cur,[pos.x,pos.y]],'#4ade80');
+  x.strokeStyle='#22d3ee66';x.lineWidth=3;x.beginPath();x.arc(S/2,S/2,pos.acc*s,0,7);x.stroke();
+  x.fillStyle='#22d3ee';x.beginPath();x.arc(S/2,S/2,12,0,7);x.fill();
+}
+setInterval(()=>{
+  const g=gpsTxt();$('#hs').textContent=g;$('#gs').textContent=g;$('#wc').textContent=walls.length;
+  if(recording&&pos.ok){const l=cur[cur.length-1];if(Math.hypot(pos.x-l[0],pos.y-l[1])>=1.5)cur.push([pos.x,pos.y])}
+  if($('#setup').classList.contains('on')){drawSetup();$('#sst').textContent=`${g} • جدران ${walls.length}${recording?' • يسجل '+cur.length+' نقطة':''}`}
+},500);
+
+/* ================= اللعبة ================= */
+function startGame(){
+  show('game');inGame=true;renderPickers();
+  $('#pname').textContent=`${me.name} • ${TN[me.team]}`;$('#pdot').style.background=TEAMS[me.team];
+}
+$('#bReady').onclick=async()=>{
+  ac();enableSensors();
+  if($('#useCam').checked){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});const v=$('#bgv');v.srcObject=s;v.style.display='block';await v.play()}catch(e){}}
+  try{await navigator.wakeLock?.request('screen')}catch(e){}
+  $('#ready').style.display='none';
+  if(!looping){looping=true;sizeRadar();requestAnimationFrame(loop)}
+};
+setInterval(()=>{
+  if(!inGame||!pos.ok)return;
+  sendHost({t:'pos',n:me.name,team:me.team,x:+pos.x.toFixed(2),y:+pos.y.toFixed(2),a:+pos.acc.toFixed(1),al:me.alive?1:0});
+},500);
+
+function shoot(){
+  if(!me.alive||!pos.ok||$('#ready').style.display!=='none')return;
+  const w=W[wk],now=Date.now();if(now-last<w.cd)return;
+  if(w.needAim&&!aim){say('القناص يحتاج تصويب 🔭');return}
+  last=now;sfx(wk);sendHost({t:'shot',by:me.name,w:wk});
+  const ts=targets(w),hit=w.multi?ts:ts.slice(0,1);
+  if(hit.length){
+    hit.forEach(h=>sendHost({t:'hit',by:me.name,to:h.n,w:wk,dmg:Math.round(w.dmg*(w.fall?1-w.fall*h.d/w.range:1))}));
+    hitMark=Date.now();setTimeout(()=>sfx('hit'),60);navigator.vibrate?.(40);
+  }else say('أخطأت');
+}
+$('#fire').onpointerdown=e=>{e.preventDefault();shoot();if(wk==='rifle'){clearInterval(rep);rep=setInterval(shoot,50)}};
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#fire').addEventListener(ev,()=>clearInterval(rep)));
+$('#aim').onclick=()=>{if(!me.alive)return;aim=!aim;$('#aim').classList.toggle('on',aim);$('#scope').style.display=aim?'block':'none';sfx('click')};
+function flash(){const f=$('#flash');f.style.opacity=.7;setTimeout(()=>f.style.opacity=0,300)}
+function say(t){const m=$('#msg');m.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>m.textContent='',1200)}
+
+/* ---- الرسم ---- */
+function sizeOv(){const c=$('#ov'),d=devicePixelRatio||1;if(c.width!==Math.round(innerWidth*d)){c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d)}}
+function sizeRadar(){const c=$('#radar'),d=devicePixelRatio||1;c.width=130*d;c.height=130*d}
+function drawAR(){
+  sizeOv();const c=$('#ov'),x=c.getContext('2d'),d=devicePixelRatio||1,Wd=c.width,Hd=c.height,FOV=50,now=Date.now();
+  x.clearRect(0,0,Wd,Hd);
+  const w=W[wk],cx=Wd/2,cy=Hd*.42;
+  const rad=Math.max(12*d,Math.tan(w.cone*(aim?.5:1)*R)/Math.tan(FOV/2*R)*(Wd/2));
+  const col=lockedNow?'#4ade80':aim?'#f59e0b':'#ffffff';
+  x.strokeStyle=col;x.fillStyle=col;x.lineWidth=2.5*d;x.globalAlpha=.9;
+  x.beginPath();x.arc(cx,cy,rad,0,7);x.stroke();
+  [[0,-1],[1,0],[0,1],[-1,0]].forEach(([a,b])=>{x.beginPath();x.moveTo(cx+a*(rad-6*d),cy+b*(rad-6*d));x.lineTo(cx+a*(rad+10*d),cy+b*(rad+10*d));x.stroke()});
+  x.beginPath();x.arc(cx,cy,2.5*d,0,7);x.fill();x.globalAlpha=1;
+  if(now-hitMark<250){x.strokeStyle='#fff';x.lineWidth=3*d;const s=14*d;x.beginPath();x.moveTo(cx-s,cy-s);x.lineTo(cx-s/3,cy-s/3);x.moveTo(cx+s,cy-s);x.lineTo(cx+s/3,cy-s/3);x.moveTo(cx-s,cy+s);x.lineTo(cx-s/3,cy+s/3);x.moveTo(cx+s,cy+s);x.lineTo(cx+s/3,cy+s/3);x.stroke()}
+  for(const[n,p]of Object.entries(players)){
+    if(!p.al||now-p.ts>4000)continue;
+    const dx=p.x-pos.x,dy=p.y-pos.y,dist=Math.hypot(dx,dy);if(dist>120)continue;
+    const rel=ang(Math.atan2(dx,dy)/R-hd);if(Math.abs(rel)>FOV/2+4)continue;
+    if(p.team!==me.team&&blocked([pos.x,pos.y],[p.x,p.y]))continue;
+    const px=cx+Math.tan(rel*R)/Math.tan(FOV/2*R)*(Wd/2);
+    x.fillStyle=TEAMS[p.team];x.beginPath();x.moveTo(px,cy-24*d);x.lineTo(px-11*d,cy-44*d);x.lineTo(px+11*d,cy-44*d);x.closePath();x.fill();
+    const t=`${n} • ${Math.round(dist)}م`;x.font=`700 ${12*d}px Tajawal,sans-serif`;x.textAlign='center';
+    const tw=x.measureText(t).width+14*d;x.fillStyle='#000b';x.beginPath();x.roundRect?x.roundRect(px-tw/2,cy-68*d,tw,20*d,10*d):x.rect(px-tw/2,cy-68*d,tw,20*d);x.fill();
+    x.fillStyle='#fff';x.fillText(t,px,cy-53*d);
+  }
+  dmgInd=dmgInd.filter(i=>now-i.ts<1500);
+  for(const i of dmgInd){
+    const p=players[i.by];if(!p)continue;
+    const rel=ang(Math.atan2(p.x-pos.x,p.y-pos.y)/R-hd)*R,px=cx+Math.sin(rel)*Wd*.38,py=cy-Math.cos(rel)*Hd*.3;
+    x.save();x.translate(px,py);x.rotate(rel);x.globalAlpha=1-(now-i.ts)/1500;x.fillStyle='#ef4444';
+    x.beginPath();x.moveTo(0,-18*d);x.lineTo(16*d,12*d);x.lineTo(-16*d,12*d);x.closePath();x.fill();x.restore();
+  }
+}
+function drawRadar(){
+  const c=$('#radar'),d=devicePixelRatio||1,x=c.getContext('2d'),Rr=65,s=Rr/40;
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,130,130);x.save();x.translate(Rr,Rr);
+  x.beginPath();x.arc(0,0,Rr-1,0,7);x.fillStyle='#070b14dd';x.fill();x.clip();
+  x.strokeStyle='#22d3ee22';x.lineWidth=1;[13,26,39].forEach(r=>{x.beginPath();x.arc(0,0,r*s/1.0,0,7);x.stroke()});
+  x.beginPath();x.moveTo(-Rr,0);x.lineTo(Rr,0);x.moveTo(0,-Rr);x.lineTo(0,Rr);x.stroke();
+  const rel=(px,py)=>{const dx=px-pos.x,dy=py-pos.y,dd=Math.hypot(dx,dy),f=(Math.atan2(dx,dy)/R-hd)*R;return[dd*Math.sin(f)*s,-dd*Math.cos(f)*s]};
+  const w=W[wk],tol=Math.min(50,w.cone*(aim?.5:1)+3)*R;
+  x.fillStyle='#22d3ee30';x.beginPath();x.moveTo(0,0);x.arc(0,0,Math.min(w.range*(aim?1.3:1),40)*s,-Math.PI/2-tol,-Math.PI/2+tol);x.closePath();x.fill();
+  x.strokeStyle='#f59e0b';x.lineWidth=2.5;x.lineCap='round';
+  walls.forEach(wl=>{x.beginPath();wl.forEach((p,i)=>{const[a,b]=rel(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.stroke()});
+  const now=Date.now();
+  for(const p of Object.values(players)){
+    if(!p.al||now-p.ts>4000)continue;
+    if(p.team!==me.team&&blocked([pos.x,pos.y],[p.x,p.y]))continue;
+    const[a,b]=rel(p.x,p.y);x.fillStyle=TEAMS[p.team];x.beginPath();x.arc(a,b,4.5,0,7);x.fill();
+  }
+  x.fillStyle='#fff';x.beginPath();x.moveTo(0,-8);x.lineTo(5.5,6);x.lineTo(-5.5,6);x.closePath();x.fill();
+  const nf=-hd*R;x.fillStyle='#f87171';x.font='700 11px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('N',Math.sin(nf)*(Rr-9),-Math.cos(nf)*(Rr-9));
+  x.restore();
+}
+let fr=0;
+function loop(){
+  drawAR();drawRadar();fr++;
+  if(fr%6===0)lockedNow=me.alive&&pos.ok&&targets(W[wk]).length>0;
+  if(fr%10===0){
+    $('#hp').style.width=me.hp+'%';$('#hpn').textContent=me.hp;
+    const hc=me.hp>50?'#22c55e':me.hp>25?'#eab308':'#ef4444';$('#hp').style.background=hc;$('#hpn').style.color=hc;
+    $('#gps').textContent=`📡 ${gpsTxt()} • ${Math.round(hd)}°`;
+    $('#wlab').textContent=`${W[wk].ico} ${W[wk].n}`;
+    $('#board').innerHTML=Object.entries(roster).sort((a,b)=>b[1].score-a[1].score).slice(0,5)
+      .map(([n,r])=>`<div style="color:${TEAMS[r.team]}"><span>${n}</span><b>${r.score}</b></div>`).join('');
+    const dd=$('#dead');
+    if(!me.alive){dd.style.display='flex';$('#dsec').textContent=Math.max(0,Math.ceil((deadUntil-Date.now())/1000))}
+    else dd.style.display='none';
+  }
+  requestAnimationFrame(loop);
+}
+renderPickers();
+</script>
+</body>
+</html>
